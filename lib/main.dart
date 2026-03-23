@@ -1,0 +1,30 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart'; 
+import 'package:qr_toll/core/routes/app_routes.dart';
+import 'package:qr_toll/features/auth/presentation/bloc/auth_bloc.dart'; 
+import 'package:qr_toll/injection_container.dart'; 
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initDependencies();
+  runApp(
+    MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => sl<AuthBloc>(),
+        ),
+      ],
+      child: const MyApp(),
+    ),
+  );
+}
+class MyApp extends StatelessWidget {
+  const MyApp({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return const MaterialApp(
+      debugShowCheckedModeBanner: false,
+      initialRoute: AppRoutes.signIn, 
+      onGenerateRoute: AppRoutes.generateRoute,
+    );
+  }
+}
