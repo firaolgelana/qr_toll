@@ -6,7 +6,7 @@ import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart'; /
 import 'package:qr_toll/features/dashboard/presentation/pages/history_page.dart';
 import 'package:qr_toll/features/dashboard/presentation/pages/home_page.dart';
 import 'package:qr_toll/features/dashboard/presentation/pages/qr_scanner_page.dart';
-import 'package:qr_toll/features/dashboard/presentation/pages/wallet_page.dart';
+import 'package:qr_toll/features/wallet/presentation/pages/wallet_page.dart';
 import 'package:qr_toll/features/dashboard/presentation/widgets/nav_bar_widget.dart';
 import 'package:qr_toll/features/profile/presentation/pages/profile_page.dart';
 

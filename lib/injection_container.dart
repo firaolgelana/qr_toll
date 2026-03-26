@@ -7,6 +7,13 @@ import 'package:qr_toll/features/profile/domain/usecases/get_profile_usecase.dar
 import 'package:qr_toll/features/profile/domain/usecases/set_credentials_usecase.dart';
 import 'package:qr_toll/features/profile/domain/usecases/update_profile_usecase.dart';
 import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:qr_toll/features/wallet/data/datasources/wallet_remote_datasource.dart';
+import 'package:qr_toll/features/wallet/data/repositories/wallet_repository_impl.dart';
+import 'package:qr_toll/features/wallet/domain/repositories/wallet_repository.dart';
+import 'package:qr_toll/features/wallet/domain/usecases/get_transactions_usecase.dart';
+import 'package:qr_toll/features/wallet/domain/usecases/get_wallet_usecase.dart';
+import 'package:qr_toll/features/wallet/domain/usecases/top_up_wallet_usecase.dart';
+import 'package:qr_toll/features/wallet/presentation/bloc/wallet_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Core
 import 'package:qr_toll/core/constants/auth_constants.dart';
@@ -103,6 +110,27 @@ Future<void> initDependencies() async {
     );
   }
 
+  void initWallet() {
+    sl.registerLazySingleton<WalletRemoteDataSource>(
+      () => WalletRemoteDataSourceImpl(sl()),
+    );
+    sl.registerLazySingleton<WalletRepository>(
+      () => WalletRepositoryImpl(remoteDataSource: sl()),
+    );
+    sl.registerLazySingleton(() => GetWalletUseCase(sl()));
+    sl.registerLazySingleton(() => GetTransactionsUseCase(sl()));
+    sl.registerLazySingleton(() => TopUpWalletUseCase(sl()));
+
+    sl.registerFactory(
+      () => WalletBloc(
+        getWalletUseCase: sl(),
+        getTransactionsUseCase: sl(),
+        topUpWalletUseCase: sl(),
+      ),
+    );
+  }
+
   initAuth();
   initProfile();
+  initWallet();
 }
