@@ -1,5 +1,12 @@
 import 'package:get_it/get_it.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
+import 'package:qr_toll/features/profile/data/datasources/profile_remote_datasource.dart';
+import 'package:qr_toll/features/profile/data/repositories/profile_repository_impl.dart';
+import 'package:qr_toll/features/profile/domain/repositories/profile_repository.dart';
+import 'package:qr_toll/features/profile/domain/usecases/get_profile_usecase.dart';
+import 'package:qr_toll/features/profile/domain/usecases/set_credentials_usecase.dart';
+import 'package:qr_toll/features/profile/domain/usecases/update_profile_usecase.dart';
+import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Core
 import 'package:qr_toll/core/constants/auth_constants.dart';
@@ -67,5 +74,35 @@ Future<void> initDependencies() async {
     );
   }
 
+  void initProfile() {
+    // 1. Remote Data Source
+    sl.registerLazySingleton<ProfileRemoteDataSource>(
+      () => ProfileRemoteDataSourceImpl(sl()),
+    );
+
+    // 2. Repository Implementation
+    sl.registerLazySingleton<ProfileRepository>(
+      () => ProfileRepositoryImpl(remoteDataSource: sl()),
+    );
+
+    // 3. Use Cases
+    sl.registerLazySingleton(() => GetProfileUsecase(repository: sl()));
+
+    // Note: Using named parameter 'repository' as per your UpdateProfileUsecase example
+    sl.registerLazySingleton(() => UpdateProfileUsecase(repository: sl()));
+
+    sl.registerLazySingleton(() => SetCredentialsUseCase(repository: sl()));
+
+    // 4. Bloc
+    sl.registerFactory(
+      () => ProfileBloc(
+        getProfileUseCase: sl(),
+        updateProfileUseCase: sl(),
+        setCredentialsUseCase: sl(),
+      ),
+    );
+  }
+
   initAuth();
+  initProfile();
 }
