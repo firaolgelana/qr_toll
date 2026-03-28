@@ -7,6 +7,12 @@ import 'package:qr_toll/features/profile/domain/usecases/get_profile_usecase.dar
 import 'package:qr_toll/features/profile/domain/usecases/set_credentials_usecase.dart';
 import 'package:qr_toll/features/profile/domain/usecases/update_profile_usecase.dart';
 import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:qr_toll/features/trips/data/datasources/trip_remote_datasource.dart';
+import 'package:qr_toll/features/trips/data/repositories/trip_repository_impl.dart';
+import 'package:qr_toll/features/trips/domain/repositories/trip_repository.dart';
+import 'package:qr_toll/features/trips/domain/usecases/get_active_trip_usecase.dart';
+import 'package:qr_toll/features/trips/domain/usecases/get_trip_history_usecase.dart';
+import 'package:qr_toll/features/trips/presentation/bloc/trip_bloc.dart';
 import 'package:qr_toll/features/wallet/data/datasources/wallet_remote_datasource.dart';
 import 'package:qr_toll/features/wallet/data/repositories/wallet_repository_impl.dart';
 import 'package:qr_toll/features/wallet/domain/repositories/wallet_repository.dart';
@@ -130,7 +136,29 @@ Future<void> initDependencies() async {
     );
   }
 
+  void initTrips() {
+    // Datasource
+    sl.registerLazySingleton<TripRemoteDataSource>(
+      () => TripRemoteDataSourceImpl(sl()),
+    );
+
+    // Repository
+    sl.registerLazySingleton<TripRepository>(
+      () => TripRepositoryImpl(remoteDataSource: sl()),
+    );
+
+    // Use Cases
+    sl.registerLazySingleton(() => GetTripHistoryUseCase(sl()));
+    sl.registerLazySingleton(() => GetActiveTripUseCase(sl()));
+
+    // Bloc
+    sl.registerFactory(
+      () => TripBloc(getTripHistoryUseCase: sl(), getActiveTripUseCase: sl()),
+    );
+  }
+
   initAuth();
   initProfile();
   initWallet();
+  initTrips();
 }

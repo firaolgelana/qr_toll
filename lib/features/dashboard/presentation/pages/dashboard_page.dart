@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // 1. Add this import
-import 'package:qr_toll/features/dashboard/presentation/pages/settings_page.dart';
+import 'package:qr_toll/features/trips/presentation/bloc/trip_bloc.dart';
 import 'package:qr_toll/features/wallet/presentation/bloc/wallet_bloc.dart';
 import 'package:qr_toll/injection_container.dart'; // 2. Add your DI import (sl)
 import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart'; // 3. Add ProfileBloc import
 
-import 'package:qr_toll/features/dashboard/presentation/pages/history_page.dart';
+import 'package:qr_toll/features/trips/presentation/pages/history_page.dart';
 import 'package:qr_toll/features/dashboard/presentation/pages/home_page.dart';
 import 'package:qr_toll/features/dashboard/presentation/pages/qr_scanner_page.dart';
 import 'package:qr_toll/features/wallet/presentation/pages/wallet_page.dart';
@@ -42,6 +42,10 @@ class _DashboardPageState extends State<DashboardPage> {
         BlocProvider<WalletBloc>(
           create: (context) => sl<WalletBloc>(),
         ),
+        BlocProvider<TripBloc>(
+          create: (context) => sl<TripBloc>(),
+        ),
+        
       ],
       child: Scaffold(
         // This 'context' now contains the ProfileBloc
