@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; 
 import 'package:qr_toll/core/routes/app_routes.dart';
 import 'package:qr_toll/features/auth/presentation/bloc/auth_bloc.dart';
-import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart'; 
+import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:qr_toll/features/wallet/presentation/bloc/wallet_bloc.dart'; 
 import 'package:qr_toll/injection_container.dart'; 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -14,6 +15,7 @@ Future<void> main() async {
           create: (_) => sl<AuthBloc>(),
         ),
         BlocProvider<ProfileBloc>(create: (context) => sl<ProfileBloc>()),
+        BlocProvider<WalletBloc>(create: (context) => sl<WalletBloc>()),
 
       ],
       child: const MyApp(),

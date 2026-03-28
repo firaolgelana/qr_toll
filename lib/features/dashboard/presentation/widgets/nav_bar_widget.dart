@@ -31,6 +31,11 @@ NavigationBar navBarWidget({
         selectedIcon: Icon(Icons.person),
         label: 'Profile',
       ),
+      // NavigationDestination(
+      //   icon: Icon(Icons.settings),
+      //   selectedIcon: Icon(Icons.settings),
+      //   label: 'Settings',
+      // ),
     ],
   );
 }
