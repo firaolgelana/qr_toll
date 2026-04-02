@@ -17,3 +17,6 @@ class CacheFailure extends Failure {
 class FormatFailure extends Failure {
   const FormatFailure({required super.message});
 }
+class LocationFailure extends Failure {
+  const LocationFailure({required super.message});
+}
