@@ -7,6 +7,12 @@ import 'package:qr_toll/features/profile/domain/usecases/get_profile_usecase.dar
 import 'package:qr_toll/features/profile/domain/usecases/set_credentials_usecase.dart';
 import 'package:qr_toll/features/profile/domain/usecases/update_profile_usecase.dart';
 import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:qr_toll/features/toll/data/datasources/location_local_data_source.dart';
+import 'package:qr_toll/features/toll/data/datasources/toll_remote_data_source.dart';
+import 'package:qr_toll/features/toll/data/repositories/toll_repository_impl.dart';
+import 'package:qr_toll/features/toll/domain/repositories/toll_repository.dart';
+import 'package:qr_toll/features/toll/domain/usecases/process_toll_scan_usecase.dart';
+import 'package:qr_toll/features/toll/presentation/bloc/toll_bloc.dart';
 import 'package:qr_toll/features/trips/data/datasources/trip_remote_datasource.dart';
 import 'package:qr_toll/features/trips/data/repositories/trip_repository_impl.dart';
 import 'package:qr_toll/features/trips/domain/repositories/trip_repository.dart';
@@ -157,8 +163,32 @@ Future<void> initDependencies() async {
     );
   }
 
+  void initToll() {
+    sl.registerLazySingleton<LocationLocalDataSource>(
+      () => LocationLocalDataSourceImpl(),
+    );
+
+    sl.registerLazySingleton<TollRemoteDataSource>(
+      () => TollRemoteDataSourceImpl(
+        supabaseClient:
+            sl(), // Requires SupabaseClient to be registered globally
+      ),
+    );
+    sl.registerLazySingleton<TollRepository>(
+      () => TollRepositoryImpl(
+        remoteDataSource: sl(),
+        localDataSource:
+            sl(), // Added the local data source for location verification
+      ),
+    );
+    sl.registerLazySingleton(() => ProcessTollScanUseCase(sl()));
+
+    sl.registerFactory(() => TollBloc(processTollScanUseCase: sl()));
+  }
+
   initAuth();
   initProfile();
   initWallet();
   initTrips();
+  initToll();
 }
