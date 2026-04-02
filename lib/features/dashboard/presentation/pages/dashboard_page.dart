@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // 1. Add this import
+import 'package:qr_toll/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:qr_toll/features/settings/presentation/pages/settings_page.dart';
 import 'package:qr_toll/features/toll/presentation/bloc/toll_bloc.dart';
 import 'package:qr_toll/features/trips/presentation/bloc/trip_bloc.dart';
 import 'package:qr_toll/features/wallet/presentation/bloc/wallet_bloc.dart';
@@ -42,7 +44,7 @@ class _DashboardPageState extends State<DashboardPage> {
     const HomePage(),
     const WalletPage(),
     const HistoryPage(),
-    const ProfilePage(),
+    const SettingsPage(),
   ];
 
   @override
@@ -53,6 +55,7 @@ class _DashboardPageState extends State<DashboardPage> {
         BlocProvider<WalletBloc>(create: (context) => sl<WalletBloc>()),
         BlocProvider<TripBloc>(create: (context) => sl<TripBloc>()),
         BlocProvider<TollBloc>(create: (context) => sl<TollBloc>()),
+        BlocProvider<SettingsBloc>(create: (context) => sl<SettingsBloc>()),
       ],
       child: Scaffold(
         // 2. Use PageView instead of IndexedStack

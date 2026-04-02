@@ -27,9 +27,9 @@ NavigationBar navBarWidget({
         label: 'History',
       ),
       NavigationDestination(
-        icon: Icon(Icons.person_outline),
-        selectedIcon: Icon(Icons.person),
-        label: 'Profile',
+        icon: Icon(Icons.settings_applications),
+        selectedIcon: Icon(Icons.settings),
+        label: 'Settings',
       ),
       // NavigationDestination(
       //   icon: Icon(Icons.settings),

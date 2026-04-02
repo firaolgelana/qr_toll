@@ -7,6 +7,15 @@ import 'package:qr_toll/features/profile/domain/usecases/get_profile_usecase.dar
 import 'package:qr_toll/features/profile/domain/usecases/set_credentials_usecase.dart';
 import 'package:qr_toll/features/profile/domain/usecases/update_profile_usecase.dart';
 import 'package:qr_toll/features/profile/presentation/bloc/profile_bloc.dart';
+import 'package:qr_toll/features/settings/data/datasources/settings_remote_datasource.dart';
+import 'package:qr_toll/features/settings/data/repositories/settings_repository_impl.dart';
+import 'package:qr_toll/features/settings/domain/repositories/settings_repository.dart';
+import 'package:qr_toll/features/settings/domain/usecases/change_password_usecase.dart';
+import 'package:qr_toll/features/settings/domain/usecases/change_username_usecase.dart';
+import 'package:qr_toll/features/settings/domain/usecases/delete_account_usecase.dart';
+import 'package:qr_toll/features/settings/domain/usecases/get_settings_usecase.dart';
+import 'package:qr_toll/features/settings/domain/usecases/logout_usecase.dart';
+import 'package:qr_toll/features/settings/presentation/bloc/settings_bloc.dart';
 import 'package:qr_toll/features/toll/data/datasources/location_local_data_source.dart';
 import 'package:qr_toll/features/toll/data/datasources/toll_remote_data_source.dart';
 import 'package:qr_toll/features/toll/data/repositories/toll_repository_impl.dart';
@@ -186,9 +195,35 @@ Future<void> initDependencies() async {
     sl.registerFactory(() => TollBloc(processTollScanUseCase: sl()));
   }
 
+  void initSettings() {
+    sl.registerLazySingleton<SettingsRemoteDataSource>(
+      () => SettingsRemoteDataSourceImpl(sl()),
+    );
+    sl.registerLazySingleton<SettingsRepository>(
+      () => SettingsRepositoryImpl(remoteDataSource: sl()),
+    );
+
+    sl.registerLazySingleton(() => GetSettingsUsecase(repository: sl()));
+    sl.registerLazySingleton(() => UpdatePasswordUseCase(sl()));
+    sl.registerLazySingleton(() => ChangeUsernameUsecase(repository: sl()));
+    sl.registerLazySingleton(() => LogoutUsecase(repository: sl()));
+    sl.registerLazySingleton(() => DeleteAccountUsecase(repository: sl()));
+
+    sl.registerFactory(
+      () => SettingsBloc(
+        getSettingsUseCase: sl(),
+        updatePasswordUseCase: sl(),
+        updateUsernameUseCase: sl(),
+        logoutUseCase: sl(),
+        deleteAccountUseCase: sl(),
+      ),
+    );
+  }
+
   initAuth();
   initProfile();
   initWallet();
   initTrips();
   initToll();
+  initSettings();
 }
