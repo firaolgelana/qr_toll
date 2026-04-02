@@ -13,7 +13,7 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     required GetActiveTripUseCase getActiveTripUseCase,
   })  : _getTripHistoryUseCase = getTripHistoryUseCase,
         _getActiveTripUseCase = getActiveTripUseCase,
-        super(TripInitial()) {
+        super(const TripState()) { // Initialize with empty state
     
     on<FetchTripHistory>(_onFetchTripHistory);
     on<FetchActiveTrip>(_onFetchActiveTrip);
@@ -23,12 +23,17 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     FetchTripHistory event, 
     Emitter<TripState> emit
   ) async {
-    emit(TripLoading());
+    emit(state.copyWith(isLoading: true));
+    
     final result = await _getTripHistoryUseCase();
 
     result.fold(
-      (failure) => emit(TripError(failure.message)),
-      (trips) => emit(TripHistoryLoaded(trips)),
+      (failure) => emit(state.copyWith(isLoading: false, errorMessage: failure.message)),
+      (trips) => emit(state.copyWith(
+        history: trips, 
+        isLoading: false, 
+        errorMessage: null,
+      )),
     );
   }
 
@@ -36,12 +41,16 @@ class TripBloc extends Bloc<TripEvent, TripState> {
     FetchActiveTrip event, 
     Emitter<TripState> emit
   ) async {
-    // We don't always want a full-screen loader for background checks
+    // We don't necessarily want to set isLoading to true here 
+    // to avoid flickering the history list
     final result = await _getActiveTripUseCase();
 
     result.fold(
-      (failure) => emit(TripError(failure.message)),
-      (activeTrip) => emit(ActiveTripLoaded(activeTrip)),
+      (failure) => emit(state.copyWith(errorMessage: failure.message)),
+      (activeTrip) => emit(state.copyWith(
+        activeTrip: activeTrip, 
+        errorMessage: null,
+      )),
     );
   }
 }

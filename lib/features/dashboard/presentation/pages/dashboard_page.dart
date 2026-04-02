@@ -22,73 +22,84 @@ class DashboardPage extends StatefulWidget {
 class _DashboardPageState extends State<DashboardPage> {
   int selectedIdx = 0;
   
+  // 1. Define a PageController to handle swiping
+  late PageController _pageController;
+
+  @override
+  void initState() {
+    super.initState();
+    _pageController = PageController(initialPage: selectedIdx);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose(); // Always dispose controllers
+    super.dispose();
+  }
+
   final List<Widget> pages = [
     const HomePage(),
     const WalletPage(),
     const HistoryPage(),
-    const ProfilePage(), 
-    // const SettingsPage()
-
+    const ProfilePage(),
   ];
 
   @override
   Widget build(BuildContext context) {
-    // 4. Wrap the entire Scaffold in a BlocProvider
     return MultiBlocProvider(
       providers: [
-        BlocProvider<ProfileBloc>(
-          create: (context) => sl<ProfileBloc>(),
-        ),
-        BlocProvider<WalletBloc>(
-          create: (context) => sl<WalletBloc>(),
-        ),
-        BlocProvider<TripBloc>(
-          create: (context) => sl<TripBloc>(),
-        ),
-        
+        BlocProvider<ProfileBloc>(create: (context) => sl<ProfileBloc>()),
+        BlocProvider<WalletBloc>(create: (context) => sl<WalletBloc>()),
+        BlocProvider<TripBloc>(create: (context) => sl<TripBloc>()),
       ],
       child: Scaffold(
-        // This 'context' now contains the ProfileBloc
-        body: IndexedStack( // Pro-Tip: Use IndexedStack to keep page state alive
-          index: selectedIdx,
+        // 2. Use PageView instead of IndexedStack
+        body: PageView(
+          controller: _pageController,
+          onPageChanged: (index) {
+            // This updates the BottomNav highlight when you swipe the screen
+            setState(() {
+              selectedIdx = index;
+            });
+          },
+          // Optional: BouncingScrollPhysics makes it feel more "Telegram-like" on iOS/Android
+          physics: const BouncingScrollPhysics(), 
           children: pages,
         ),
-        
-        floatingActionButton: Builder( // Use Builder so 'context' has access to the Bloc
-          builder: (fabContext) {
-            return FloatingActionButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    // We wrap the Scanner in the BlocProvider too if it needs Profile info
-                    builder: (context) => BlocProvider.value(
-                      value: fabContext.read<ProfileBloc>(),
-                      child: const QrScannerPage(),
-                    ),
+
+        floatingActionButton: Builder(
+          builder: (fabContext) => FloatingActionButton(
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => BlocProvider.value(
+                    value: fabContext.read<ProfileBloc>(),
+                    child: const QrScannerPage(),
                   ),
-                );
-              },
-              backgroundColor: Colors.blue,
-              shape: const CircleBorder(),
-              elevation: 4,
-              child: const Icon(
-                Icons.qr_code_scanner, 
-                color: Colors.white, 
-                size: 32,
-              ),
-            );
-          }
+                ),
+              );
+            },
+            backgroundColor: Colors.blue,
+            shape: const CircleBorder(),
+            elevation: 4,
+            child: const Icon(Icons.qr_code_scanner, color: Colors.white, size: 32),
+          ),
         ),
-        
         floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
         
         bottomNavigationBar: navBarWidget(
           selectedIndex: selectedIdx,
           onSelected: (index) {
+            // 3. This animates the screen when you click the BottomNav icons
             setState(() {
               selectedIdx = index;
             });
+            _pageController.animateToPage(
+              index,
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.easeInOut,
+            );
           },
         ),
       ),

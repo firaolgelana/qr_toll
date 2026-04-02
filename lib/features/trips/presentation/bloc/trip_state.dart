@@ -1,39 +1,34 @@
 import 'package:equatable/equatable.dart';
 import '../../domain/entities/trip_history_entity.dart';
 
-abstract class TripState extends Equatable {
-  const TripState();
-
-  @override
-  List<Object?> get props => [];
-}
-
-class TripInitial extends TripState {}
-
-class TripLoading extends TripState {}
-
-// State for the History Page
-class TripHistoryLoaded extends TripState {
-  final List<TripHistoryEntity> trips;
-  const TripHistoryLoaded(this.trips);
-
-  @override
-  List<Object?> get props => [trips];
-}
-
-// State for the Dashboard
-class ActiveTripLoaded extends TripState {
+class TripState extends Equatable {
+  final List<TripHistoryEntity> history;
   final TripHistoryEntity? activeTrip;
-  const ActiveTripLoaded(this.activeTrip);
+  final bool isLoading;
+  final String? errorMessage;
+
+  const TripState({
+    this.history = const [],
+    this.activeTrip,
+    this.isLoading = false,
+    this.errorMessage,
+  });
+
+  // This is the magic method that allows us to update only one part of the state
+  TripState copyWith({
+    List<TripHistoryEntity>? history,
+    TripHistoryEntity? activeTrip,
+    bool? isLoading,
+    String? errorMessage,
+  }) {
+    return TripState(
+      history: history ?? this.history,
+      activeTrip: activeTrip ?? this.activeTrip,
+      isLoading: isLoading ?? this.isLoading,
+      errorMessage: errorMessage ?? this.errorMessage,
+    );
+  }
 
   @override
-  List<Object?> get props => [activeTrip];
-}
-
-class TripError extends TripState {
-  final String message;
-  const TripError(this.message);
-
-  @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [history, activeTrip, isLoading, errorMessage];
 }

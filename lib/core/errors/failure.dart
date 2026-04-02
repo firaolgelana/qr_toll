@@ -14,3 +14,6 @@ class NetworkFailure extends Failure {
 class CacheFailure extends Failure {
   const CacheFailure({required super.message});
 }
+class FormatFailure extends Failure {
+  const FormatFailure({required super.message});
+}

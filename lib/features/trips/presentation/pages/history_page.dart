@@ -26,7 +26,10 @@ class _HistoryPageState extends State<HistoryPage> {
     return Scaffold(
       backgroundColor: Colors.grey[50],
       appBar: AppBar(
-        title: const Text('Trip History', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Trip History',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         centerTitle: true,
         backgroundColor: Colors.white,
         elevation: 0,
@@ -34,34 +37,35 @@ class _HistoryPageState extends State<HistoryPage> {
       ),
       body: BlocBuilder<TripBloc, TripState>(
         builder: (context, state) {
-          if (state is TripLoading) {
+          // 1. Show loading only if we have no data yet
+          if (state.isLoading && state.history.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          if (state is TripHistoryLoaded) {
-            if (state.trips.isEmpty) {
-              return _buildEmptyState();
-            }
+          // 2. Show error only if we have no data to display
+          if (state.errorMessage != null && state.history.isEmpty) {
+            return _buildErrorState(state.errorMessage!);
+          }
 
-            return RefreshIndicator(
-              onRefresh: () async {
-                context.read<TripBloc>().add(FetchTripHistory());
+          // 3. Show empty state if loading finished and list is empty
+          if (!state.isLoading && state.history.isEmpty) {
+            return _buildEmptyState();
+          }
+
+          // 4. Show the list (even if it's currently refreshing in the background)
+          return RefreshIndicator(
+            onRefresh: () async {
+              context.read<TripBloc>().add(FetchTripHistory());
+            },
+            child: ListView.builder(
+              padding: const EdgeInsets.all(16),
+              // We now use state.history instead of state.trips
+              itemCount: state.history.length,
+              itemBuilder: (context, index) {
+                return _buildTripCard(state.history[index]);
               },
-              child: ListView.builder(
-                padding: const EdgeInsets.all(16),
-                itemCount: state.trips.length,
-                itemBuilder: (context, index) {
-                  return _buildTripCard(state.trips[index]);
-                },
-              ),
-            );
-          }
-
-          if (state is TripError) {
-            return _buildErrorState(state.message);
-          }
-
-          return const SizedBox();
+            ),
+          );
         },
       ),
     );
@@ -81,7 +85,7 @@ class _HistoryPageState extends State<HistoryPage> {
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
             offset: const Offset(0, 4),
-          )
+          ),
         ],
       ),
       child: Column(
@@ -94,13 +98,16 @@ class _HistoryPageState extends State<HistoryPage> {
               children: [
                 Text(
                   DateFormat('EEE, MMM dd yyyy').format(trip.entryTime),
-                  style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.grey,
+                  ),
                 ),
                 _buildStatusTag(trip.status),
               ],
             ),
           ),
-          
+
           const Divider(height: 1),
 
           // 2. Journey Details (Timeline Style)
@@ -123,19 +130,22 @@ class _HistoryPageState extends State<HistoryPage> {
                       _buildLocationInfo(
                         label: 'Exit',
                         gate: trip.exitGateName ?? 'In Progress...',
-                        time: trip.exitTime != null 
-                            ? DateFormat('hh:mm a').format(trip.exitTime!) 
+                        time: trip.exitTime != null
+                            ? DateFormat('hh:mm a').format(trip.exitTime!)
                             : '--:--',
                         isExit: true,
                       ),
                     ],
                   ),
                 ),
-                
+
                 // 3. Price Display
                 if (!isActive && trip.tollFee != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.green[50],
                       borderRadius: BorderRadius.circular(12),
@@ -161,11 +171,7 @@ class _HistoryPageState extends State<HistoryPage> {
     return Column(
       children: [
         const Icon(Icons.radio_button_checked, color: Colors.blue, size: 20),
-        Container(
-          width: 2,
-          height: 30,
-          color: Colors.grey[300],
-        ),
+        Container(width: 2, height: 30, color: Colors.grey[300]),
         Icon(
           isActive ? Icons.navigation_outlined : Icons.location_on,
           color: isActive ? Colors.orange : Colors.red,
@@ -186,16 +192,17 @@ class _HistoryPageState extends State<HistoryPage> {
       children: [
         Text(
           label,
-          style: TextStyle(fontSize: 12, color: Colors.grey[500], fontWeight: FontWeight.w500),
+          style: TextStyle(
+            fontSize: 12,
+            color: Colors.grey[500],
+            fontWeight: FontWeight.w500,
+          ),
         ),
         Text(
           gate,
           style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
         ),
-        Text(
-          time,
-          style: TextStyle(fontSize: 12, color: Colors.grey[600]),
-        ),
+        Text(time, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
       ],
     );
   }
@@ -203,7 +210,7 @@ class _HistoryPageState extends State<HistoryPage> {
   Widget _buildStatusTag(String status) {
     Color bgColor;
     Color textColor;
-    
+
     switch (status) {
       case 'active':
         bgColor = Colors.blue[50]!;
@@ -226,7 +233,11 @@ class _HistoryPageState extends State<HistoryPage> {
       ),
       child: Text(
         status.toUpperCase(),
-        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: textColor),
+        style: TextStyle(
+          fontSize: 10,
+          fontWeight: FontWeight.bold,
+          color: textColor,
+        ),
       ),
     );
   }
@@ -238,7 +249,10 @@ class _HistoryPageState extends State<HistoryPage> {
         children: [
           Icon(Icons.history_toggle_off, size: 80, color: Colors.grey[300]),
           const SizedBox(height: 16),
-          const Text('No trips recorded yet', style: TextStyle(color: Colors.grey, fontSize: 16)),
+          const Text(
+            'No trips recorded yet',
+            style: TextStyle(color: Colors.grey, fontSize: 16),
+          ),
         ],
       ),
     );
@@ -257,7 +271,7 @@ class _HistoryPageState extends State<HistoryPage> {
             TextButton(
               onPressed: () => context.read<TripBloc>().add(FetchTripHistory()),
               child: const Text('Try Again'),
-            )
+            ),
           ],
         ),
       ),
