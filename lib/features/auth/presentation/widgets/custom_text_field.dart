@@ -31,7 +31,7 @@ class CustomTextField extends StatelessWidget {
         labelText: label,
         labelStyle: const TextStyle(color: Colors.grey, fontSize: 14),
         prefixIcon: Icon(icon, color: Colors.blueAccent, size: 20),
-        
+
         // Suffix Icon logic
         suffixIcon: isPassword
             ? IconButton(

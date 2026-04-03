@@ -23,10 +23,11 @@ class _WalletPageState extends State<WalletPage> {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: theme.scaffoldBackgroundColor,
         elevation: 0,
         title: const Text(
           'My Wallet',
@@ -38,12 +39,18 @@ class _WalletPageState extends State<WalletPage> {
         listener: (context, state) {
           if (state is WalletTopUpSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.green),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.green,
+              ),
             );
           }
           if (state is WalletError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message), backgroundColor: Colors.red),
+              SnackBar(
+                content: Text(state.message),
+                backgroundColor: Colors.red,
+              ),
             );
           }
         },
@@ -53,9 +60,10 @@ class _WalletPageState extends State<WalletPage> {
           }
 
           if (state is WalletLoaded || state is WalletTopUpSuccess) {
-            // Because WalletTopUpSuccess triggers a Fetch, 
+            // Because WalletTopUpSuccess triggers a Fetch,
             // the state will eventually settle back to WalletLoaded.
-            if (state is! WalletLoaded) return const Center(child: CircularProgressIndicator());
+            if (state is! WalletLoaded)
+              return const Center(child: CircularProgressIndicator());
 
             return RefreshIndicator(
               onRefresh: () async {
@@ -71,7 +79,10 @@ class _WalletPageState extends State<WalletPage> {
                     const SizedBox(height: 30),
                     const Text(
                       'Quick Recharge',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 15),
                     _buildTopUpMethods(context),
@@ -81,9 +92,15 @@ class _WalletPageState extends State<WalletPage> {
                       children: [
                         const Text(
                           'Recent Transactions',
-                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
                         ),
-                        TextButton(onPressed: () {}, child: const Text('See All'))
+                        TextButton(
+                          onPressed: () {},
+                          child: const Text('See All'),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 10),
@@ -106,9 +123,10 @@ class _WalletPageState extends State<WalletPage> {
                   const SizedBox(height: 16),
                   Text(state.message),
                   ElevatedButton(
-                    onPressed: () => context.read<WalletBloc>().add(FetchWalletData()),
+                    onPressed: () =>
+                        context.read<WalletBloc>().add(FetchWalletData()),
                     child: const Text('Retry'),
-                  )
+                  ),
                 ],
               ),
             );
@@ -137,13 +155,16 @@ class _WalletPageState extends State<WalletPage> {
             color: Colors.blue.withOpacity(0.3),
             blurRadius: 20,
             offset: const Offset(0, 10),
-          )
+          ),
         ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text('Total Balance', style: TextStyle(color: Colors.white70, fontSize: 16)),
+          const Text(
+            'Total Balance',
+            style: TextStyle(color: Colors.white70, fontSize: 16),
+          ),
           const SizedBox(height: 10),
           Text(
             'ETB ${balance.toStringAsFixed(2)}',
@@ -160,10 +181,13 @@ class _WalletPageState extends State<WalletPage> {
               const SizedBox(width: 8),
               Text(
                 'Secured by SHQS Highway Systems',
-                style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12),
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.6),
+                  fontSize: 12,
+                ),
               ),
             ],
-          )
+          ),
         ],
       ),
     );
@@ -173,16 +197,42 @@ class _WalletPageState extends State<WalletPage> {
   Widget _buildTopUpMethods(BuildContext context) {
     return Row(
       children: [
-        Expanded(child: _buildPaymentCard(context, 'Telebirr', Icons.smartphone, Colors.blue)),
+        Expanded(
+          child: _buildPaymentCard(
+            context,
+            'Telebirr',
+            Icons.smartphone,
+            Colors.blue,
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: _buildPaymentCard(context, 'CBE Birr', Icons.account_balance, Colors.purple)),
+        Expanded(
+          child: _buildPaymentCard(
+            context,
+            'CBE Birr',
+            Icons.account_balance,
+            Colors.purple,
+          ),
+        ),
         const SizedBox(width: 12),
-        Expanded(child: _buildPaymentCard(context, 'Card', Icons.credit_card, Colors.orange)),
+        Expanded(
+          child: _buildPaymentCard(
+            context,
+            'Card',
+            Icons.credit_card,
+            Colors.orange,
+          ),
+        ),
       ],
     );
   }
 
-  Widget _buildPaymentCard(BuildContext context, String title, IconData icon, Color color) {
+  Widget _buildPaymentCard(
+    BuildContext context,
+    String title,
+    IconData icon,
+    Color color,
+  ) {
     return InkWell(
       onTap: () => _showTopUpDialog(context, title),
       borderRadius: BorderRadius.circular(16),
@@ -197,7 +247,10 @@ class _WalletPageState extends State<WalletPage> {
           children: [
             Icon(icon, color: color, size: 30),
             const SizedBox(height: 8),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+            Text(
+              title,
+              style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+            ),
           ],
         ),
       ),
@@ -226,7 +279,7 @@ class _WalletPageState extends State<WalletPage> {
             leading: CircleAvatar(
               backgroundColor: isDeduction ? Colors.red[50] : Colors.green[50],
               child: Icon(
-                isDeduction ? Icons.toll: Icons.add_circle_outline,
+                isDeduction ? Icons.toll : Icons.add_circle_outline,
                 color: isDeduction ? Colors.red : Colors.green,
               ),
             ),
@@ -284,7 +337,10 @@ class _WalletPageState extends State<WalletPage> {
           ),
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext),
+            child: const Text('Cancel'),
+          ),
           ElevatedButton(
             onPressed: () {
               final amount = double.tryParse(amountController.text);

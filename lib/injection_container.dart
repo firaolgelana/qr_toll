@@ -16,6 +16,7 @@ import 'package:qr_toll/features/settings/domain/usecases/delete_account_usecase
 import 'package:qr_toll/features/settings/domain/usecases/get_settings_usecase.dart';
 import 'package:qr_toll/features/settings/domain/usecases/logout_usecase.dart';
 import 'package:qr_toll/features/settings/presentation/bloc/settings_bloc.dart';
+import 'package:qr_toll/features/settings/presentation/bloc/theme_bloc.dart';
 import 'package:qr_toll/features/toll/data/datasources/location_local_data_source.dart';
 import 'package:qr_toll/features/toll/data/datasources/toll_remote_data_source.dart';
 import 'package:qr_toll/features/toll/data/repositories/toll_repository_impl.dart';
@@ -220,10 +221,15 @@ Future<void> initDependencies() async {
     );
   }
 
+  initTheme(){
+    sl.registerFactory<ThemeBloc>(() => ThemeBloc(prefs: sl()));
+  }
+
   initAuth();
   initProfile();
   initWallet();
   initTrips();
   initToll();
   initSettings();
+  initTheme();
 }

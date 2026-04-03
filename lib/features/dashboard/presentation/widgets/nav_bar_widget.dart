@@ -29,7 +29,7 @@ class NavBarWidget extends StatelessWidget {
                   color: Colors.black.withOpacity(0.08),
                   blurRadius: 20,
                   offset: const Offset(0, 10),
-                )
+                ),
               ],
             ),
             child: Row(
@@ -63,16 +63,14 @@ class NavBarWidget extends StatelessWidget {
           vertical: 8,
         ),
         decoration: BoxDecoration(
-          color: isSelected ? Colors.blue.withOpacity(0.12) : Colors.transparent,
+          color: isSelected
+              ? Colors.blue.withOpacity(0.12)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
           children: [
-            Icon(
-              icon,
-              color: isSelected ? Colors.blue : Colors.grey,
-              size: 24,
-            ),
+            Icon(icon, color: isSelected ? Colors.blue : Colors.grey, size: 24),
             AnimatedSize(
               duration: const Duration(milliseconds: 200),
               child: isSelected
@@ -88,7 +86,7 @@ class NavBarWidget extends StatelessWidget {
                       ),
                     )
                   : const SizedBox(),
-            )
+            ),
           ],
         ),
       ),

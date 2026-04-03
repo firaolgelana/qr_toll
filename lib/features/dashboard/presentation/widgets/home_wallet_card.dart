@@ -17,7 +17,9 @@ class HomeWalletCard extends StatelessWidget {
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(20),
-            gradient: const LinearGradient(colors: [Color(0xFF0D47A1), Color(0xFF1976D2)]),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0D47A1), Color(0xFF1976D2)],
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -25,7 +27,11 @@ class HomeWalletCard extends StatelessWidget {
               const Text('Balance', style: TextStyle(color: Colors.white70)),
               Text(
                 'ETB ${balance.toStringAsFixed(2)}',
-                style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
               ),
               const SizedBox(height: 15),
               // Optional "Add Money" button that switches tab or opens dialog

@@ -14,10 +14,7 @@ class OtpPage extends StatelessWidget {
 
     return Scaffold(
       backgroundColor: const Color(0xFF1D2733),
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-      ),
+      appBar: AppBar(backgroundColor: Colors.transparent, elevation: 0),
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is SignedInState || state is AuthenticatedState) {
@@ -29,9 +26,9 @@ class OtpPage extends StatelessWidget {
           }
 
           if (state is AuthErrorState) {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
-            );
+            ScaffoldMessenger.of(
+              context,
+            ).showSnackBar(SnackBar(content: Text(state.message)));
           }
         },
         builder: (context, state) {
@@ -81,11 +78,11 @@ class OtpPage extends StatelessWidget {
                     : ElevatedButton(
                         onPressed: () {
                           context.read<AuthBloc>().add(
-                                VerifyOtpEvent(
-                                  email: email,
-                                  otp: otpController.text.trim(),
-                                ),
-                              );
+                            VerifyOtpEvent(
+                              email: email,
+                              otp: otpController.text.trim(),
+                            ),
+                          );
                         },
                         style: ElevatedButton.styleFrom(
                           minimumSize: const Size(double.infinity, 50),
@@ -100,17 +97,15 @@ class OtpPage extends StatelessWidget {
                   onPressed: () {
                     // Supabase resends OTP automatically via signup
                     context.read<AuthBloc>().add(
-                          SignUpEvent(
-                            email: email,
-                            password: '', // password ignored by Supabase resend
-                            name: '',
-                          ),
-                        );
+                      SignUpEvent(
+                        email: email,
+                        password: '', // password ignored by Supabase resend
+                        name: '',
+                      ),
+                    );
 
                     ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text("Verification code resent"),
-                      ),
+                      const SnackBar(content: Text("Verification code resent")),
                     );
                   },
                   child: const Text(
