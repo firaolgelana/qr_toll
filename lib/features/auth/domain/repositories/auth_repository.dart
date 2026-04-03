@@ -7,7 +7,6 @@ abstract class AuthRepository {
   Future<Either<Failure, User>> signInWithEmailPassword({required String email, required String password});
   Future<Either<Failure, void>> signOUt();
   Future<Either<Failure, User>> singInWithGoogle();
-  Future<Either<Failure, User>> singInWithPhone();
   Future<Either<Failure, User>> verifyOtp({
     required String email,
     required String otp,

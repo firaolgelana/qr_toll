@@ -59,20 +59,6 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  // ================= PHONE SIGN IN =================
-  @override
-  Future<Either<Failure, User>> singInWithPhone() async {
-    if (await networkInfo.isConnected) {
-      try {
-        final result = await remoteDatasource.signInWithPhone();
-        return Right(result);
-      } catch (e) {
-        return Left(Failure(message: e.toString()));
-      }
-    } else {
-      return const Left(NetworkFailure(message: 'No Internet Connection'));
-    }
-  }
 
   // ================= SIGN OUT =================
   @override

@@ -15,7 +15,7 @@ Future<void> main() async {
     MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (_) => sl<AuthBloc>(),
+          create: (_) => sl<AuthBloc>()..add(GetCurrentUserEvent()),
         ),
         BlocProvider<ProfileBloc>(create: (context) => sl<ProfileBloc>()),
         BlocProvider<WalletBloc>(create: (context) => sl<WalletBloc>()),

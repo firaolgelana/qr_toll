@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:qr_toll/core/constants/auth_constants.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' as supabase;
@@ -9,7 +10,6 @@ abstract class AuthRemoteDatasource {
     required String email,
     required String password,
   });
-  Future<User> signInWithPhone();
   Future<User> signInWithGoogle();
   Future<User> signOut();
   Future<User> verifyOtp({required String email, required String otp});
@@ -76,15 +76,15 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
         serverClientId: AuthConstants.googleClientId,
       );
 
-      final GoogleSignInAccount googleUser =
-          await GoogleSignIn.instance.authenticate();
+      final GoogleSignInAccount googleUser = await GoogleSignIn.instance
+          .authenticate();
 
       final googleAuth = googleUser.authentication;
       final idToken = googleAuth.idToken;
 
       final scopes = ['email', 'profile'];
-      final authorization =
-          await googleUser.authorizationClient.authorizeScopes(scopes);
+      final authorization = await googleUser.authorizationClient
+          .authorizeScopes(scopes);
       final accessToken = authorization.accessToken;
 
       if (idToken == null) {
@@ -105,12 +105,6 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
     } catch (e) {
       throw Exception("Google Sign-in failed: $e");
     }
-  }
-
-  @override
-  Future<User> signInWithPhone() {
-    // TODO: implement signInWithPhone
-    throw UnimplementedError();
   }
 
   @override
@@ -142,6 +136,7 @@ class AuthRemoteDatasourceImpl implements AuthRemoteDatasource {
   @override
   Future<User?> getCurrentUser() async {
     final user = supabaseClient.auth.currentUser;
+    debugPrint('Current Supabase User: ${user?.id ?? "null"}'); 
     if (user == null) return null;
     return _mapSupabaseUser(user);
   }
