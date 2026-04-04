@@ -39,6 +39,9 @@ class _HomePageState extends State<HomePage> {
     final theme = Theme.of(context);
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
+      appBar: AppBar(
+        title: HomeHeader(),
+      ),
       body: RefreshIndicator(
         onRefresh: () async => _refreshAllData(),
         child: const SingleChildScrollView(
@@ -47,8 +50,7 @@ class _HomePageState extends State<HomePage> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SizedBox(height: 50), // Safe area spacing
-              HomeHeader(),
+
               SizedBox(height: 25),
               HomeWalletCard(),
               SizedBox(height: 25),

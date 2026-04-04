@@ -23,37 +23,32 @@ class _SettingsPageState extends State<SettingsPage> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final onSurface = theme.colorScheme.onSurface;
 
     return Scaffold(
-      backgroundColor: theme.scaffoldBackgroundColor, // ✅ FIXED
+      backgroundColor: theme.scaffoldBackgroundColor,
       appBar: AppBar(
-        title: const Text(
-          'Settings',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Settings', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
         elevation: 0,
-        backgroundColor: theme.colorScheme.surface,
-        foregroundColor: theme.colorScheme.onSurface,
+        backgroundColor: theme.appBarTheme.backgroundColor,
+        foregroundColor: onSurface,
       ),
       body: BlocConsumer<SettingsBloc, SettingsState>(
         listener: (context, state) {
           if (state is SettingsActionSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
+              SnackBar(content: Text(state.message), behavior: SnackBarBehavior.floating),
             );
           }
           if (state is SettingsError) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text(state.message)),
+              SnackBar(content: Text(state.message), backgroundColor: Colors.red, behavior: SnackBarBehavior.floating),
             );
           }
-          if (state is SettingsLogoutSuccess ||
-              state is SettingsDeleteSuccess) {
-            Navigator.of(context).pushNamedAndRemoveUntil(
-              AppRoutes.signIn,
-              (route) => false,
-            );
+          if (state is SettingsLogoutSuccess || state is SettingsDeleteSuccess) {
+            Navigator.of(context).pushNamedAndRemoveUntil(AppRoutes.signIn, (route) => false);
           }
         },
         builder: (context, state) {
@@ -74,10 +69,7 @@ class _SettingsPageState extends State<SettingsPage> {
                       icon: Icons.alternate_email,
                       title: "Change Username",
                       subtitle: "@${state.settings.username}",
-                      onTap: () => _showUpdateUsernameSheet(
-                        context,
-                        state.settings.username,
-                      ),
+                      onTap: () => _showUpdateUsernameSheet(context, state.settings.username),
                     ),
                     _buildTile(
                       context,
@@ -97,24 +89,24 @@ class _SettingsPageState extends State<SettingsPage> {
                       context,
                       icon: Icons.notifications_none,
                       title: "Push Notifications",
-                      trailing: Switch(value: true, onChanged: (_) {}),
+                      trailing: Switch(
+                        value: state.settings.pushNotifications, 
+                        onChanged: (_) {}
+                      ),
                     ),
 
                     BlocBuilder<ThemeBloc, ThemeState>(
-                      builder: (context, state) {
+                      builder: (context, themeState) {
                         String themeText = "System Default";
-                        if (state.themeMode == ThemeMode.light)
-                          themeText = "Light Mode";
-                        if (state.themeMode == ThemeMode.dark)
-                          themeText = "Dark Mode";
+                        if (themeState.themeMode == ThemeMode.light) themeText = "Light Mode";
+                        if (themeState.themeMode == ThemeMode.dark) themeText = "Dark Mode";
 
                         return _buildTile(
                           context,
                           icon: Icons.dark_mode_outlined,
                           title: "Theme",
                           subtitle: themeText,
-                          onTap: () =>
-                              _showThemeSelector(context, state.themeMode),
+                          onTap: () => _showThemeSelector(context, themeState.themeMode),
                         );
                       },
                     ),
@@ -125,7 +117,7 @@ class _SettingsPageState extends State<SettingsPage> {
                   _buildDangerZone(context),
 
                   const SizedBox(height: 40),
-                  _buildLogoutButton(context),
+                  _buildLogoutButton(context, theme),
 
                   const SizedBox(height: 40),
                   _buildVersionInfo(context),
@@ -139,19 +131,17 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
-  // ---------------- UI ----------------
-
   Widget _buildSectionTitle(BuildContext context, String title) {
     final theme = Theme.of(context);
-
     return Padding(
       padding: const EdgeInsets.only(left: 8, bottom: 8),
       child: Text(
         title.toUpperCase(),
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: FontWeight.bold,
-          color: theme.colorScheme.onSurface.withOpacity(0.6),
+          color: theme.colorScheme.onSurface.withOpacity(0.5),
+          letterSpacing: 1.2,
         ),
       ),
     );
@@ -159,19 +149,26 @@ class _SettingsPageState extends State<SettingsPage> {
 
   Widget _buildSettingsGroup(BuildContext context, List<Widget> children) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
 
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
-        borderRadius: BorderRadius.circular(16),
-        boxShadow: [
+        // Glass effect for dark mode, pure surface for light mode
+        color: isDark ? Colors.white.withOpacity(0.05) : theme.colorScheme.surface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: isDark ? Colors.white10 : Colors.transparent),
+        boxShadow: isDark ? [] : [
           BoxShadow(
-            color: theme.colorScheme.onSurface.withOpacity(0.05),
+            color: Colors.black.withOpacity(0.03),
             blurRadius: 10,
+            offset: const Offset(0, 4),
           ),
         ],
       ),
-      child: Column(children: children),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(children: children),
+      ),
     );
   }
 
@@ -185,6 +182,7 @@ class _SettingsPageState extends State<SettingsPage> {
     Color? iconColor,
   }) {
     final theme = Theme.of(context);
+    final onSurface = theme.colorScheme.onSurface;
 
     return ListTile(
       leading: Container(
@@ -193,33 +191,16 @@ class _SettingsPageState extends State<SettingsPage> {
           color: (iconColor ?? theme.colorScheme.primary).withOpacity(0.1),
           borderRadius: BorderRadius.circular(10),
         ),
-        child: Icon(
-          icon,
-          color: iconColor ?? theme.colorScheme.primary,
-          size: 20,
-        ),
+        child: Icon(icon, color: iconColor ?? theme.colorScheme.primary, size: 20),
       ),
       title: Text(
         title,
-        style: TextStyle(
-          fontSize: 15,
-          fontWeight: FontWeight.w600,
-          color: theme.colorScheme.onSurface,
-        ),
+        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: onSurface),
       ),
       subtitle: subtitle != null
-          ? Text(
-              subtitle,
-              style: TextStyle(
-                fontSize: 12,
-                color: theme.colorScheme.onSurface.withOpacity(0.6),
-              ),
-            )
+          ? Text(subtitle, style: TextStyle(fontSize: 12, color: onSurface.withOpacity(0.5)))
           : null,
-      trailing: trailing ??
-          Icon(Icons.arrow_forward_ios,
-              size: 14,
-              color: theme.colorScheme.onSurface.withOpacity(0.5)),
+      trailing: trailing ?? Icon(Icons.arrow_forward_ios, size: 14, color: onSurface.withOpacity(0.3)),
       onTap: onTap,
     );
   }
@@ -227,97 +208,84 @@ class _SettingsPageState extends State<SettingsPage> {
   Widget _buildDangerZone(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.red.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(16),
+        color: Colors.red.withOpacity(0.08),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.red.withOpacity(0.1)),
       ),
       child: _buildTile(
         context,
         icon: Icons.delete_forever,
-        iconColor: Colors.red,
+        iconColor: Colors.redAccent,
         title: "Delete Account",
-        subtitle: "Permanently remove your data",
+        subtitle: "Permanently remove your highway data",
         onTap: () => _showDeleteConfirmation(context),
       ),
     );
   }
 
-  Widget _buildLogoutButton(BuildContext context) {
+  Widget _buildLogoutButton(BuildContext context, ThemeData theme) {
     return SizedBox(
       width: double.infinity,
+      height: 50,
       child: OutlinedButton.icon(
-        onPressed: () =>
-            context.read<SettingsBloc>().add(LogoutRequested()),
-        icon: const Icon(Icons.logout, color: Colors.red),
-        label: const Text("Logout", style: TextStyle(color: Colors.red)),
+        onPressed: () => context.read<SettingsBloc>().add(LogoutRequested()),
+        icon: const Icon(Icons.logout, color: Colors.redAccent, size: 20),
+        label: const Text("Logout Account", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
+        style: OutlinedButton.styleFrom(
+          side: const BorderSide(color: Colors.redAccent, width: 1.5),
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(15)),
+        ),
       ),
     );
   }
 
   Widget _buildVersionInfo(BuildContext context) {
-    final theme = Theme.of(context);
-
+    final onSurface = Theme.of(context).colorScheme.onSurface;
     return Center(
       child: Column(
         children: [
-          Text(
-            "SHQS - Smart Highway QR-Toll",
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
-              fontSize: 12,
-            ),
-          ),
-          Text(
-            "Version 1.0.2",
-            style: TextStyle(
-              color: theme.colorScheme.onSurface.withOpacity(0.5),
-              fontSize: 12,
-            ),
-          ),
+          Text("SHQS - Smart Highway", style: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 12)),
+          Text("Version 1.0.2", style: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 12, fontWeight: FontWeight.bold)),
         ],
       ),
     );
   }
 
-  // --- Dialogs & BottomSheets ---
+  // --- Dialogs & Sheets (Theme Corrected) ---
 
   void _showUpdateUsernameSheet(BuildContext context, String current) {
+    final theme = Theme.of(context);
     final controller = TextEditingController(text: current);
+    
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: theme.brightness == Brightness.dark ? const Color(0xFF2C3440) : Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 20,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, left: 25, right: 25, top: 25),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Change Username",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
+            Text("Change Username", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+            const SizedBox(height: 20),
             TextField(
               controller: controller,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: "New Username",
+              style: TextStyle(color: theme.colorScheme.onSurface),
+              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: "New Username"),
+            ),
+            const SizedBox(height: 25),
+            SizedBox(
+              width: double.infinity, height: 50,
+              child: ElevatedButton(
+                onPressed: () {
+                  context.read<SettingsBloc>().add(UpdateUsernameEvent(controller.text));
+                  Navigator.pop(ctx);
+                },
+                child: const Text("Save Username", style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                context.read<SettingsBloc>().add(
-                  UpdateUsernameEvent(controller.text),
-                );
-                Navigator.pop(ctx);
-              },
-              child: const Text("Save Username"),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 30),
           ],
         ),
       ),
@@ -325,44 +293,39 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _showUpdatePasswordSheet(BuildContext context) {
+    final theme = Theme.of(context);
     final controller = TextEditingController();
+    
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      backgroundColor: theme.brightness == Brightness.dark ? const Color(0xFF2C3440) : Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
       builder: (ctx) => Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(ctx).viewInsets.bottom,
-          left: 20,
-          right: 20,
-          top: 20,
-        ),
+        padding: EdgeInsets.only(bottom: MediaQuery.of(ctx).viewInsets.bottom, left: 25, right: 25, top: 25),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Text(
-              "Update Password",
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 15),
+            Text("Update Security", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+            const SizedBox(height: 20),
             TextField(
               controller: controller,
               obscureText: true,
-              decoration: const InputDecoration(
-                border: OutlineInputBorder(),
-                labelText: "New Password",
+              style: TextStyle(color: theme.colorScheme.onSurface),
+              decoration: const InputDecoration(border: OutlineInputBorder(), labelText: "New Password"),
+            ),
+            const SizedBox(height: 25),
+            SizedBox(
+              width: double.infinity, height: 50,
+              child: ElevatedButton(
+                onPressed: () {
+                  context.read<SettingsBloc>().add(UpdatePasswordEvent(controller.text));
+                  Navigator.pop(ctx);
+                },
+                child: const Text("Update Password", style: TextStyle(fontWeight: FontWeight.bold)),
               ),
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: () {
-                context.read<SettingsBloc>().add(
-                  UpdatePasswordEvent(controller.text),
-                );
-                Navigator.pop(ctx);
-              },
-              child: const Text("Update Security"),
-            ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 30),
           ],
         ),
       ),
@@ -370,27 +333,22 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _showDeleteConfirmation(BuildContext context) {
+    final theme = Theme.of(context);
     showDialog(
       context: context,
       builder: (ctx) => AlertDialog(
+        backgroundColor: theme.brightness == Brightness.dark ? const Color(0xFF2C3440) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: const Text("Delete Account?"),
-        content: const Text(
-          "This action is irreversible. All your wallet balance and trip history will be permanently deleted.",
-        ),
+        content: const Text("This action is irreversible. All your wallet balance and trip history will be permanently deleted."),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text("Cancel"),
-          ),
+          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text("Cancel")),
           TextButton(
             onPressed: () {
               context.read<SettingsBloc>().add(DeleteAccountRequested());
               Navigator.pop(ctx);
             },
-            child: const Text(
-              "Delete Everything",
-              style: TextStyle(color: Colors.red),
-            ),
+            child: const Text("Delete Everything", style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold)),
           ),
         ],
       ),
@@ -398,73 +356,41 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   void _showThemeSelector(BuildContext context, ThemeMode currentMode) {
+    final theme = Theme.of(context);
     showModalBottomSheet(
       context: context,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (bottomSheetContext) {
+      backgroundColor: theme.brightness == Brightness.dark ? const Color(0xFF2C3440) : Colors.white,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(25))),
+      builder: (ctx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16.0),
+            padding: const EdgeInsets.symmetric(vertical: 20),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Text(
-                  'Select Theme',
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-                ),
-                const SizedBox(height: 16),
-
-                // System Default Option
-                ListTile(
-                  leading: const Icon(Icons.brightness_auto),
-                  title: const Text('System Default'),
-                  trailing: currentMode == ThemeMode.system
-                      ? const Icon(Icons.check, color: Colors.blue)
-                      : null,
-                  onTap: () {
-                    // 🔥 FIRE THE BLOC EVENT 🔥
-                    context.read<ThemeBloc>().add(
-                      ToggleThemeEvent(ThemeMode.system),
-                    );
-                    Navigator.pop(bottomSheetContext); // Close sheet
-                  },
-                ),
-
-                // Light Mode Option
-                ListTile(
-                  leading: const Icon(Icons.light_mode),
-                  title: const Text('Light Mode'),
-                  trailing: currentMode == ThemeMode.light
-                      ? const Icon(Icons.check, color: Colors.blue)
-                      : null,
-                  onTap: () {
-                    context.read<ThemeBloc>().add(
-                      ToggleThemeEvent(ThemeMode.light),
-                    );
-                    Navigator.pop(bottomSheetContext);
-                  },
-                ),
-
-                // Dark Mode Option
-                ListTile(
-                  leading: const Icon(Icons.dark_mode),
-                  title: const Text('Dark Mode'),
-                  trailing: currentMode == ThemeMode.dark
-                      ? const Icon(Icons.check, color: Colors.blue)
-                      : null,
-                  onTap: () {
-                    context.read<ThemeBloc>().add(
-                      ToggleThemeEvent(ThemeMode.dark),
-                    );
-                    Navigator.pop(bottomSheetContext);
-                  },
-                ),
+                Text('Appearance', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: theme.colorScheme.onSurface)),
+                const SizedBox(height: 20),
+                _buildThemeOption(ctx, "System Default", Icons.brightness_auto, ThemeMode.system, currentMode),
+                _buildThemeOption(ctx, "Light Mode", Icons.light_mode, ThemeMode.light, currentMode),
+                _buildThemeOption(ctx, "Dark Mode", Icons.dark_mode, ThemeMode.dark, currentMode),
               ],
             ),
           ),
         );
+      },
+    );
+  }
+
+  Widget _buildThemeOption(BuildContext context, String title, IconData icon, ThemeMode mode, ThemeMode current) {
+    final theme = Theme.of(context);
+    final isSelected = mode == current;
+    return ListTile(
+      leading: Icon(icon, color: isSelected ? theme.colorScheme.primary : theme.colorScheme.onSurface.withOpacity(0.5)),
+      title: Text(title, style: TextStyle(color: theme.colorScheme.onSurface, fontWeight: isSelected ? FontWeight.bold : FontWeight.normal)),
+      trailing: isSelected ? Icon(Icons.check_circle, color: theme.colorScheme.primary) : null,
+      onTap: () {
+        context.read<ThemeBloc>().add(ToggleThemeEvent(mode));
+        Navigator.pop(context);
       },
     );
   }

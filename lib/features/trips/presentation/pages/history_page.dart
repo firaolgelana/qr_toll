@@ -17,54 +17,48 @@ class _HistoryPageState extends State<HistoryPage> {
   @override
   void initState() {
     super.initState();
-    // Fetch trip history when the page is opened
     context.read<TripBloc>().add(FetchTripHistory());
   }
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+    final onSurface = theme.colorScheme.onSurface;
+
     return Scaffold(
       backgroundColor: theme.scaffoldBackgroundColor,
-
       appBar: AppBar(
-        title: const Text(
-          'Trip History',
-          style: TextStyle(fontWeight: FontWeight.bold),
-        ),
+        title: const Text('Trip History', style: TextStyle(fontWeight: FontWeight.bold)),
         centerTitle: true,
-      backgroundColor: theme.scaffoldBackgroundColor,
+        backgroundColor: theme.appBarTheme.backgroundColor,
         elevation: 0,
-        foregroundColor: Colors.black,
+        // Adaptive foreground color
+        foregroundColor: onSurface,
       ),
       body: BlocBuilder<TripBloc, TripState>(
         builder: (context, state) {
-          // 1. Show loading only if we have no data yet
           if (state.isLoading && state.history.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
 
-          // 2. Show error only if we have no data to display
           if (state.errorMessage != null && state.history.isEmpty) {
-            return _buildErrorState(state.errorMessage!);
+            return _buildErrorState(state.errorMessage!, onSurface);
           }
 
-          // 3. Show empty state if loading finished and list is empty
           if (!state.isLoading && state.history.isEmpty) {
-            return _buildEmptyState();
+            return _buildEmptyState(onSurface);
           }
 
-          // 4. Show the list (even if it's currently refreshing in the background)
           return RefreshIndicator(
             onRefresh: () async {
               context.read<TripBloc>().add(FetchTripHistory());
             },
             child: ListView.builder(
               padding: const EdgeInsets.all(16),
-              // We now use state.history instead of state.trips
               itemCount: state.history.length,
               itemBuilder: (context, index) {
-                return _buildTripCard(state.history[index]);
+                return _buildTripCard(state.history[index], theme);
               },
             ),
           );
@@ -73,16 +67,19 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  Widget _buildTripCard(TripHistoryEntity trip) {
+  Widget _buildTripCard(TripHistoryEntity trip, ThemeData theme) {
+    final bool isDark = theme.brightness == Brightness.dark;
     final bool isActive = trip.status == 'active';
-    final color = isActive ? Colors.blue : Colors.green;
+    final onSurface = theme.colorScheme.onSurface;
 
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
       decoration: BoxDecoration(
-        color: Colors.white,
+        // Card background: White in light mode, subtle surface overlay in dark mode
+        color: isDark ? Colors.white.withOpacity(0.05) : Colors.white,
         borderRadius: BorderRadius.circular(20),
-        boxShadow: [
+        border: Border.all(color: isDark ? Colors.white10 : Colors.transparent),
+        boxShadow: isDark ? [] : [
           BoxShadow(
             color: Colors.black.withOpacity(0.05),
             blurRadius: 10,
@@ -100,24 +97,24 @@ class _HistoryPageState extends State<HistoryPage> {
               children: [
                 Text(
                   DateFormat('EEE, MMM dd yyyy').format(trip.entryTime),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    color: Colors.grey,
+                    color: onSurface.withOpacity(0.5),
                   ),
                 ),
-                _buildStatusTag(trip.status),
+                _buildStatusTag(trip.status, isDark),
               ],
             ),
           ),
 
-          const Divider(height: 1),
+          Divider(height: 1, color: isDark ? Colors.white10 : Colors.grey.shade200),
 
-          // 2. Journey Details (Timeline Style)
+          // 2. Journey Details
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(
               children: [
-                _buildRouteGraphic(isActive),
+                _buildRouteGraphic(isActive, isDark),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(
@@ -127,6 +124,7 @@ class _HistoryPageState extends State<HistoryPage> {
                         label: 'Entry',
                         gate: trip.entryGateName,
                         time: DateFormat('hh:mm a').format(trip.entryTime),
+                        onSurface: onSurface,
                       ),
                       const SizedBox(height: 20),
                       _buildLocationInfo(
@@ -136,26 +134,24 @@ class _HistoryPageState extends State<HistoryPage> {
                             ? DateFormat('hh:mm a').format(trip.exitTime!)
                             : '--:--',
                         isExit: true,
+                        onSurface: onSurface,
                       ),
                     ],
                   ),
                 ),
 
-                // 3. Price Display
+                // 3. Price Display (Theme Adaptive)
                 if (!isActive && trip.tollFee != null)
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
                     decoration: BoxDecoration(
-                      color: Colors.green[50],
+                      color: isDark ? Colors.greenAccent.withOpacity(0.1) : Colors.green[50],
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
                       'ETB ${trip.tollFee!.toStringAsFixed(2)}',
                       style: TextStyle(
-                        color: Colors.green[700],
+                        color: isDark ? Colors.greenAccent : Colors.green[700],
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -169,14 +165,18 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  Widget _buildRouteGraphic(bool isActive) {
+  Widget _buildRouteGraphic(bool isActive, bool isDark) {
     return Column(
       children: [
         const Icon(Icons.radio_button_checked, color: Colors.blue, size: 20),
-        Container(width: 2, height: 30, color: Colors.grey[300]),
+        Container(
+          width: 2, 
+          height: 30, 
+          color: isDark ? Colors.white10 : Colors.grey[300],
+        ),
         Icon(
           isActive ? Icons.navigation_outlined : Icons.location_on,
-          color: isActive ? Colors.orange : Colors.red,
+          color: isActive ? Colors.orange : (isDark ? Colors.redAccent : Colors.red),
           size: 20,
         ),
       ],
@@ -187,6 +187,7 @@ class _HistoryPageState extends State<HistoryPage> {
     required String label,
     required String gate,
     required String time,
+    required Color onSurface,
     bool isExit = false,
   }) {
     return Column(
@@ -195,36 +196,44 @@ class _HistoryPageState extends State<HistoryPage> {
         Text(
           label,
           style: TextStyle(
-            fontSize: 12,
-            color: Colors.grey[500],
-            fontWeight: FontWeight.w500,
+            fontSize: 11,
+            color: onSurface.withOpacity(0.4),
+            fontWeight: FontWeight.bold,
+            letterSpacing: 0.5,
           ),
         ),
         Text(
           gate,
-          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+          style: TextStyle(
+            fontSize: 15, 
+            fontWeight: FontWeight.bold,
+            color: onSurface,
+          ),
         ),
-        Text(time, style: TextStyle(fontSize: 12, color: Colors.grey[600])),
+        Text(
+          time, 
+          style: TextStyle(fontSize: 12, color: onSurface.withOpacity(0.5)),
+        ),
       ],
     );
   }
 
-  Widget _buildStatusTag(String status) {
+  Widget _buildStatusTag(String status, bool isDark) {
     Color bgColor;
     Color textColor;
 
     switch (status) {
       case 'active':
-        bgColor = Colors.blue[50]!;
-        textColor = Colors.blue[700]!;
+        bgColor = isDark ? Colors.blueAccent.withOpacity(0.15) : Colors.blue[50]!;
+        textColor = isDark ? Colors.blueAccent : Colors.blue[700]!;
         break;
       case 'completed':
-        bgColor = Colors.green[50]!;
-        textColor = Colors.green[700]!;
+        bgColor = isDark ? Colors.greenAccent.withOpacity(0.15) : Colors.green[50]!;
+        textColor = isDark ? Colors.greenAccent : Colors.green[700]!;
         break;
       default:
-        bgColor = Colors.grey[100]!;
-        textColor = Colors.grey[700]!;
+        bgColor = isDark ? Colors.white10 : Colors.grey[100]!;
+        textColor = isDark ? Colors.white70 : Colors.grey[700]!;
     }
 
     return Container(
@@ -235,41 +244,38 @@ class _HistoryPageState extends State<HistoryPage> {
       ),
       child: Text(
         status.toUpperCase(),
-        style: TextStyle(
-          fontSize: 10,
-          fontWeight: FontWeight.bold,
-          color: textColor,
-        ),
+        style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: textColor),
       ),
     );
   }
 
-  Widget _buildEmptyState() {
+  Widget _buildEmptyState(Color onSurface) {
     return Center(
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.history_toggle_off, size: 80, color: Colors.grey[300]),
+          Icon(Icons.history_toggle_off, size: 80, color: onSurface.withOpacity(0.1)),
           const SizedBox(height: 16),
-          const Text(
+          Text(
             'No trips recorded yet',
-            style: TextStyle(color: Colors.grey, fontSize: 16),
+            style: TextStyle(color: onSurface.withOpacity(0.3), fontSize: 16),
           ),
         ],
       ),
     );
   }
 
-  Widget _buildErrorState(String message) {
+  Widget _buildErrorState(String message, Color onSurface) {
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 40),
+            const Icon(Icons.error_outline, color: Colors.redAccent, size: 40),
             const SizedBox(height: 10),
-            Text(message, textAlign: TextAlign.center),
+            Text(message, textAlign: TextAlign.center, style: TextStyle(color: onSurface)),
+            const SizedBox(height: 10),
             TextButton(
               onPressed: () => context.read<TripBloc>().add(FetchTripHistory()),
               child: const Text('Try Again'),

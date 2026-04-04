@@ -8,9 +8,12 @@ class HomeTripStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 1. Get current theme info
+    final theme = Theme.of(context);
+    final isDark = theme.brightness == Brightness.dark;
+
     return BlocBuilder<TripBloc, TripState>(
       builder: (context, state) {
-        // Logic check: Is there an active trip in the state?
         final bool isTraveling = state.activeTrip != null;
         final String message = isTraveling 
             ? "Current Journey Active" 
@@ -19,14 +22,37 @@ class HomeTripStatusCard extends StatelessWidget {
             ? "Entered at ${state.activeTrip!.entryGateName}"
             : "Ensure balance is above 50 ETB";
 
+        // 2. Define dynamic colors based on Mode and Status
+        // For Traveling (Orange)
+        final Color activeBg = isDark 
+            ? Colors.orangeAccent.withOpacity(0.15) 
+            : Colors.orange.shade50;
+        final Color activeBorder = isDark 
+            ? Colors.orangeAccent.withOpacity(0.3) 
+            : Colors.orange.shade200;
+        final Color activeIconText = isDark 
+            ? Colors.orangeAccent 
+            : Colors.orange.shade800;
+
+        // For Ready (Green)
+        final Color readyBg = isDark 
+            ? Colors.greenAccent.withOpacity(0.1) 
+            : Colors.green.shade50;
+        final Color readyBorder = isDark 
+            ? Colors.greenAccent.withOpacity(0.2) 
+            : Colors.green.shade200;
+        final Color readyIconText = isDark 
+            ? Colors.greenAccent 
+            : Colors.green.shade800;
+
         return AnimatedContainer(
           duration: const Duration(milliseconds: 300),
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isTraveling ? Colors.orange[50] : Colors.green[50],
+            color: isTraveling ? activeBg : readyBg,
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isTraveling ? Colors.orange.shade200 : Colors.green.shade200, 
+              color: isTraveling ? activeBorder : readyBorder, 
               width: 1,
             ),
           ),
@@ -35,12 +61,14 @@ class HomeTripStatusCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: isTraveling ? Colors.orange[100] : Colors.green[100],
+                  color: isTraveling 
+                      ? activeIconText.withOpacity(0.2) 
+                      : readyIconText.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(
                   isTraveling ? Icons.directions_car_filled : Icons.check_circle,
-                  color: isTraveling ? Colors.orange[800] : Colors.green[800],
+                  color: isTraveling ? activeIconText : readyIconText,
                   size: 28,
                 ),
               ),
@@ -51,18 +79,29 @@ class HomeTripStatusCard extends StatelessWidget {
                   children: [
                     Text(
                       message, 
-                      style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)
+                      style: TextStyle(
+                        fontWeight: FontWeight.bold, 
+                        fontSize: 16,
+                        color: theme.colorScheme.onSurface, // Uses theme text color
+                      )
                     ),
                     const SizedBox(height: 4),
                     Text(
                       subMessage, 
-                      style: TextStyle(fontSize: 13, color: Colors.grey[700])
+                      style: TextStyle(
+                        fontSize: 13, 
+                        color: theme.colorScheme.onSurface.withOpacity(0.7), // Adaptive grey
+                      )
                     ),
                   ],
                 ),
               ),
               if (isTraveling)
-                const Icon(Icons.arrow_forward_ios, size: 14, color: Colors.orange),
+                Icon(
+                  Icons.arrow_forward_ios, 
+                  size: 14, 
+                  color: activeIconText
+                ),
             ],
           ),
         );

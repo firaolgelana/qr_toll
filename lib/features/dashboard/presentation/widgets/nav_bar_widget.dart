@@ -13,6 +13,7 @@ class NavBarWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: ClipRRect(
@@ -22,7 +23,7 @@ class NavBarWidget extends StatelessWidget {
           child: Container(
             height: 65,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.7),
+              color: theme.bottomNavigationBarTheme.backgroundColor,
               borderRadius: BorderRadius.circular(30),
               boxShadow: [
                 BoxShadow(
