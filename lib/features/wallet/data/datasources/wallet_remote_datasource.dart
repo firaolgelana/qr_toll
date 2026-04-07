@@ -1,3 +1,4 @@
+import 'package:qr_toll/features/wallet/data/models/recipient_model.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../models/wallet_model.dart';
@@ -7,6 +8,8 @@ abstract class WalletRemoteDataSource {
   Future<WalletModel> getWallet();
   Future<List<TransactionModel>> getTransactions(String walletId);
   Future<WalletModel> topUpWallet(double amount);
+  Future<RecipientModel> verifyRecipient(String email);
+  Future<String> transferMoney(String recipientId, double amount);
 }
 
 class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
@@ -37,7 +40,7 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
           .select()
           .eq('wallet_id', walletId)
           .order('created_at', ascending: false);
-      
+
       return (response as List)
           .map((json) => TransactionModel.fromJson(json))
           .toList();
@@ -74,6 +77,46 @@ class WalletRemoteDataSourceImpl implements WalletRemoteDataSource {
       return WalletModel.fromJson(updatedWallet);
     } catch (e) {
       throw ServerException(message: e.toString());
+    }
+  }
+
+  @override
+  Future<RecipientModel> verifyRecipient(String email) async {
+    try {
+      final response = await supabaseClient.rpc(
+        'get_recipient_by_email',
+        params: {'p_email': email},
+      );
+
+      // If the RPC returns null or an empty list, throw a clean exception
+      if (response == null || (response is List && response.isEmpty)) {
+        throw Exception("No user found with this email address.");
+      }
+
+      final data = (response as List).first;
+      return RecipientModel(id: data['user_id'], fullName: data['full_name']);
+    } catch (e) {
+      // Re-throw the exact error message so the UI can display it
+      throw Exception(e.toString().replaceAll('Exception: ', ''));
+    }
+  }
+
+  @override
+  Future<String> transferMoney(String recipientId, double amount) async {
+    final senderId = supabaseClient.auth.currentUser!.id;
+
+    try {
+      final response = await supabaseClient.rpc(
+        'transfer_funds',
+        params: {
+          'p_sender_id': senderId,
+          'p_recipient_id': recipientId,
+          'p_amount': amount,
+        },
+      );
+      return response.toString();
+    } catch (e) {
+      throw Exception('Transfer failed: $e');
     }
   }
 }

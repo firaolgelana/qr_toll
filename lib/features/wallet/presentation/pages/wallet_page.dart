@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:qr_toll/features/wallet/presentation/pages/transfer_page.dart';
 import '../../domain/entities/transaction_entity.dart';
 import '../bloc/wallet_bloc.dart';
 import '../bloc/wallet_event.dart';
 import '../bloc/wallet_state.dart';
+
 
 class WalletPage extends StatefulWidget {
   const WalletPage({super.key});
@@ -34,6 +36,7 @@ class _WalletPageState extends State<WalletPage> {
       ),
       body: BlocConsumer<WalletBloc, WalletState>(
         listener: (context, state) {
+          // Listeners for TopUp and Error remain the same
           if (state is WalletTopUpSuccess) {
             ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
@@ -70,11 +73,11 @@ class _WalletPageState extends State<WalletPage> {
                 padding: const EdgeInsets.all(20.0),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+                  children:[
                     _buildBalanceCard(state.wallet.balance, isDark),
                     const SizedBox(height: 30),
                     Text(
-                      'Quick Recharge',
+                      'Quick Actions', // Renamed slightly to fit Transfer + Recharge
                       style: TextStyle(
                         fontSize: 18, 
                         fontWeight: FontWeight.bold,
@@ -82,11 +85,11 @@ class _WalletPageState extends State<WalletPage> {
                       ),
                     ),
                     const SizedBox(height: 15),
-                    _buildTopUpMethods(context, theme),
+                    _buildTopUpMethods(context, theme), // 🔥 Updated Section
                     const SizedBox(height: 35),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
+                      children:[
                         Text(
                           'Recent Transactions',
                           style: TextStyle(
@@ -127,12 +130,12 @@ class _WalletPageState extends State<WalletPage> {
         borderRadius: BorderRadius.circular(24),
         gradient: LinearGradient(
           colors: isDark 
-              ? [const Color(0xFF1E3A8A), const Color(0xFF3B82F6)] 
-              : [const Color(0xFF0D47A1), const Color(0xFF1976D2)],
+              ?[const Color(0xFF1E3A8A), const Color(0xFF3B82F6)] 
+              :[const Color(0xFF0D47A1), const Color(0xFF1976D2)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
-        boxShadow: [
+        boxShadow:[
           BoxShadow(
             color: Colors.blue.withOpacity(isDark ? 0.1 : 0.3),
             blurRadius: 20,
@@ -142,7 +145,7 @@ class _WalletPageState extends State<WalletPage> {
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+        children:[
           Text(
             'Total Balance',
             style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 16),
@@ -158,7 +161,7 @@ class _WalletPageState extends State<WalletPage> {
           ),
           const SizedBox(height: 20),
           Row(
-            children: [
+            children:[
               const Icon(Icons.security, color: Colors.white54, size: 18),
               const SizedBox(width: 8),
               Text(
@@ -175,23 +178,42 @@ class _WalletPageState extends State<WalletPage> {
     );
   }
 
-  // --- 2. Functional Top Up Row ---
+  // --- 2. UPDATED Functional Top Up Row ---
   Widget _buildTopUpMethods(BuildContext context, ThemeData theme) {
     return Row(
-      children: [
-        Expanded(child: _buildPaymentCard(context, 'Telebirr', Icons.smartphone, Colors.blue, theme)),
+      children:[
+        // Telebirr -> Coming Soon Dialog
+        Expanded(child: _buildPaymentCard(context, 'Telebirr', Icons.smartphone, Colors.blue, theme, () {
+          _showComingSoonDialog(context, 'Telebirr');
+        })),
         const SizedBox(width: 12),
-        Expanded(child: _buildPaymentCard(context, 'CBE Birr', Icons.account_balance, Colors.purple, theme)),
+        // CBE Birr -> Coming Soon Dialog
+        Expanded(child: _buildPaymentCard(context, 'CBE Birr', Icons.account_balance, Colors.purple, theme, () {
+          _showComingSoonDialog(context, 'CBE Birr');
+        })),
         const SizedBox(width: 12),
-        Expanded(child: _buildPaymentCard(context, 'Card', Icons.credit_card, Colors.orange, theme)),
+        // Transfer -> Navigates to Transfer Page
+        Expanded(child: _buildPaymentCard(context, 'Transfer', Icons.send, Colors.orange, theme, () {
+          
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const TransferPage()),
+          ).then((_) {
+            // 🔥 FLUTTER BEST PRACTICE: 
+            // This code runs the exact millisecond the Transfer Page closes!
+            context.read<WalletBloc>().add(FetchWalletData());
+          });
+          
+        })),
       ],
     );
   }
 
-  Widget _buildPaymentCard(BuildContext context, String title, IconData icon, Color color, ThemeData theme) {
+  // Modified to accept an 'onTap' function dynamically
+  Widget _buildPaymentCard(BuildContext context, String title, IconData icon, Color color, ThemeData theme, VoidCallback onTap) {
     final isDark = theme.brightness == Brightness.dark;
     return InkWell(
-      onTap: () => _showTopUpDialog(context, title),
+      onTap: onTap,
       borderRadius: BorderRadius.circular(16),
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 20),
@@ -201,7 +223,7 @@ class _WalletPageState extends State<WalletPage> {
           border: Border.all(color: color.withOpacity(0.2)),
         ),
         child: Column(
-          children: [
+          children:[
             Icon(icon, color: color, size: 30),
             const SizedBox(height: 8),
             Text(
@@ -275,7 +297,7 @@ class _WalletPageState extends State<WalletPage> {
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 40),
         child: Column(
-          children: [
+          children:[
             Icon(Icons.history, size: 50, color: onSurface.withOpacity(0.2)),
             const SizedBox(height: 10),
             Text('No transactions yet', style: TextStyle(color: onSurface.withOpacity(0.4))),
@@ -285,9 +307,8 @@ class _WalletPageState extends State<WalletPage> {
     );
   }
 
-  // --- 4. Top Up Dialog Logic ---
-  void _showTopUpDialog(BuildContext context, String provider) {
-    final amountController = TextEditingController();
+  // --- 4. NEW Coming Soon Dialog Logic ---
+  void _showComingSoonDialog(BuildContext context, String provider) {
     final theme = Theme.of(context);
     final isDark = theme.brightness == Brightness.dark;
 
@@ -296,32 +317,21 @@ class _WalletPageState extends State<WalletPage> {
       builder: (dialogContext) => AlertDialog(
         backgroundColor: isDark ? const Color(0xFF2C3440) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text('Top Up via $provider', style: TextStyle(color: theme.colorScheme.onSurface)),
-        content: TextField(
-          controller: amountController,
-          keyboardType: TextInputType.number,
-          style: TextStyle(color: theme.colorScheme.onSurface),
-          decoration: InputDecoration(
-            hintText: 'Enter amount (ETB)',
-            prefixText: 'ETB ',
-            hintStyle: TextStyle(color: theme.colorScheme.onSurface.withOpacity(0.4)),
-            border: const OutlineInputBorder(),
-          ),
+        title: Row(
+          children:[
+            Icon(Icons.info_outline, color: theme.colorScheme.primary),
+            const SizedBox(width: 8),
+            Text('Coming Soon', style: TextStyle(color: theme.colorScheme.onSurface)),
+          ],
         ),
-        actions: [
+        content: Text(
+          'We will connect $provider external wallet soon. Stay tuned!',
+          style: TextStyle(color: theme.colorScheme.onSurface.withOpacity(0.8), fontSize: 15),
+        ),
+        actions:[
           TextButton(
             onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('Cancel'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              final amount = double.tryParse(amountController.text);
-              if (amount != null && amount > 0) {
-                context.read<WalletBloc>().add(TopUpWallet(amount));
-                Navigator.pop(dialogContext);
-              }
-            },
-            child: const Text('Confirm'),
+            child: const Text('OK', style: TextStyle(fontWeight: FontWeight.bold)),
           ),
         ],
       ),

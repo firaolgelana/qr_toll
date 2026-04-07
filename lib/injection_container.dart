@@ -35,6 +35,8 @@ import 'package:qr_toll/features/wallet/domain/repositories/wallet_repository.da
 import 'package:qr_toll/features/wallet/domain/usecases/get_transactions_usecase.dart';
 import 'package:qr_toll/features/wallet/domain/usecases/get_wallet_usecase.dart';
 import 'package:qr_toll/features/wallet/domain/usecases/top_up_wallet_usecase.dart';
+import 'package:qr_toll/features/wallet/domain/usecases/transfer_money_usecase.dart';
+import 'package:qr_toll/features/wallet/domain/usecases/verify_recipient_usecase.dart';
 import 'package:qr_toll/features/wallet/presentation/bloc/wallet_bloc.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 // Core
@@ -139,15 +141,20 @@ Future<void> initDependencies() async {
     sl.registerLazySingleton<WalletRepository>(
       () => WalletRepositoryImpl(remoteDataSource: sl()),
     );
+    // Wallet Use Cases
     sl.registerLazySingleton(() => GetWalletUseCase(sl()));
     sl.registerLazySingleton(() => GetTransactionsUseCase(sl()));
     sl.registerLazySingleton(() => TopUpWalletUseCase(sl()));
+    sl.registerLazySingleton(() => VerifyRecipientUseCase(sl()));
+    sl.registerLazySingleton(() => TransferMoneyUseCase(sl()));
 
     sl.registerFactory(
       () => WalletBloc(
         getWalletUseCase: sl(),
         getTransactionsUseCase: sl(),
         topUpWalletUseCase: sl(),
+        verifyRecipientsUseCase: sl(),
+        transferMoneyUseCase: sl(),
       ),
     );
   }
@@ -221,7 +228,7 @@ Future<void> initDependencies() async {
     );
   }
 
-  initTheme(){
+  initTheme() {
     sl.registerFactory<ThemeBloc>(() => ThemeBloc(prefs: sl()));
   }
 

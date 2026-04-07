@@ -1,4 +1,5 @@
 import 'package:dartz/dartz.dart';
+import 'package:qr_toll/features/wallet/domain/entities/recipient_entity.dart';
 import '../../../../core/errors/exceptions.dart';
 import '../../../../core/errors/failure.dart';
 import '../../domain/entities/transaction_entity.dart';
@@ -39,6 +40,39 @@ class WalletRepositoryImpl implements WalletRepository {
       return Right(wallet);
     } on ServerException catch (e) {
       return Left(ServerFailure(message: e.message));
+    }
+  }
+
+  @override
+  Future<Either<Failure, RecipientEntity>> verifyRecipient(String email) async {
+    try {
+      final recipient = await remoteDataSource.verifyRecipient(email);
+      return Right(recipient);
+    } catch (e) {
+      // 🔥 THIS CATCHES THE ERROR AND SAFELY SENDS IT TO THE BLOC!
+      // Using .replaceAll to make the error message cleaner for the user
+      return Left(
+        ServerFailure(message: e.toString().replaceAll('Exception: ', '')),
+      );
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> transferMoney(
+    String recipientId,
+    double amount,
+  ) async {
+    try {
+      final successMessage = await remoteDataSource.transferMoney(
+        recipientId,
+        amount,
+      );
+      return Right(successMessage);
+    } catch (e) {
+      // 🔥 SAFELY CATCHES TRANSFER ERRORS (LIKE INSUFFICIENT BALANCE)
+      return Left(
+        ServerFailure(message: e.toString().replaceAll('Exception: ', '')),
+      );
     }
   }
 }
