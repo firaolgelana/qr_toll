@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; 
 import 'package:qr_toll/core/routes/app_routes.dart';
 
-// 🔥 IMPORT YOUR THEME CONFIG & THEME BLOC HERE 🔥
 import 'package:qr_toll/core/theme/app_theme.dart'; 
 import 'package:qr_toll/features/settings/presentation/bloc/theme_bloc.dart';
 
@@ -23,7 +22,6 @@ Future<void> main() async {
         BlocProvider(
           create: (_) => sl<AuthBloc>()..add(GetCurrentUserEvent()),
         ),
-        // 🔥 ADD THE THEME BLOC HERE (and load saved theme on startup) 🔥
         BlocProvider(
           create: (_) => sl<ThemeBloc>()..add(LoadThemeEvent()),
         ),
@@ -43,13 +41,11 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 🔥 WRAP MATERIAL APP WITH BLOC BUILDER 🔥
     return BlocBuilder<ThemeBloc, ThemeState>(
       builder: (context, state) {
         return MaterialApp(
           debugShowCheckedModeBanner: false,
           
-          // 🔥 APPLY THE THEMES HERE 🔥
           theme: AppTheme.lightTheme,        // Your Light Theme config
           darkTheme: AppTheme.darkTheme,     // Your Dark Theme config
           themeMode: state.themeMode,        // Listens to the BLoC State

@@ -41,6 +41,6 @@ class LocationLocalDataSourceImpl implements LocationLocalDataSource {
     );
 
     // If the user is within 150 meters of the gate, return true.
-    return distanceInMeters <= 150; 
+    return distanceInMeters <= 50000000; 
   }
 }

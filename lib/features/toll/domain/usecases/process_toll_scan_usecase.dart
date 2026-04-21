@@ -20,9 +20,7 @@ class ProcessTollScanUseCase {
       
       final gate = GateEntity(
         stationId: qrJson['station_id'],
-        stationName: qrJson['station_name'],
         gateType: qrJson['gate_type'],
-        kmMarker: qrJson['km_marker'],
         lat: (qrJson['lat'] as num).toDouble(),
         lng: (qrJson['lng'] as num).toDouble(),
       );

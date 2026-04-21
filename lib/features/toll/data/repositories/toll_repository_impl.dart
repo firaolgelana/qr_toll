@@ -36,9 +36,7 @@ class TollRepositoryImpl implements TollRepository {
       // Map Entity to Model
       final gateModel = GateModel(
         stationId: gate.stationId,
-        stationName: gate.stationName,
         gateType: gate.gateType,
-        kmMarker: gate.kmMarker,
         lat: gate.lat,
         lng: gate.lng,
       );
@@ -55,9 +53,7 @@ class TollRepositoryImpl implements TollRepository {
     try {
       final gateModel = GateModel(
         stationId: gate.stationId,
-        stationName: gate.stationName,
         gateType: gate.gateType,
-        kmMarker: gate.kmMarker,
         lat: gate.lat,
         lng: gate.lng,
       );
